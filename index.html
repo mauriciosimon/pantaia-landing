@@ -153,6 +153,11 @@
         .app-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
         .portal-visual .app-icon img, .portal:hover .portal-visual .app-icon img { opacity: 1; transform: none; }
         .portal-visual .app-icon-lg { transform: translateY(-16%); z-index: 2; position: relative; }
+        .portal-label.has-icon { flex-direction: row; align-items: center; gap: 10px; }
+        .portal-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .app-icon.app-icon-sm { width: 36px; height: 36px; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.5); }
+        .portal-label .app-icon img { opacity: 1; transform: none; }
+        @media (max-width: 767px) { .app-icon.app-icon-sm { width: 30px; height: 30px; } .portal-visual .app-icon-lg { display: none; } }
         .app-icon-lg { width: 96px; height: 96px; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 14px 40px rgba(0,0,0,.55), 0 0 60px rgba(20,184,166,.18); }
         @media (max-width: 767px) { .app-icon { width: 44px; height: 44px; } .app-icon-lg { width: 64px; height: 64px; } }
         /* Chat styles */
@@ -375,17 +380,17 @@
             <div class="portal-grid reveal" id="portal-grid">
                 <button type="button" class="portal" data-open="pakoa" aria-controls="work-pakoa" aria-expanded="false">
                     <span class="portal-visual"><img src="/img/work/pakoa-1.webp" alt="" loading="lazy" decoding="async"></span>
-                    <span class="portal-label"><span class="portal-title">Pakoa</span><span class="portal-tag">Distribution platform &middot; Telecom</span></span>
+                    <span class="portal-label has-icon"><span class="app-icon app-icon-sm"><img src="/img/app/pakoa.webp" width="36" height="36" alt="" loading="lazy" decoding="async"></span><span class="portal-text"><span class="portal-title">Pakoa</span><span class="portal-tag">Distribution platform &middot; Telecom</span></span></span>
                     <span class="portal-arrow" aria-hidden="true">&rarr;</span>
                 </button>
                 <button type="button" class="portal portal-wide" data-open="siteliner" aria-controls="work-siteliner" aria-expanded="false">
                     <span class="portal-visual"><img src="/img/work/siteliner-0.webp" alt="" loading="lazy" decoding="async"></span>
-                    <span class="portal-label"><span class="portal-title">Siteliner</span><span class="portal-tag">Construction operating system</span></span>
+                    <span class="portal-label has-icon"><span class="app-icon app-icon-sm"><img src="/img/app/siteliner.webp" width="36" height="36" alt="" loading="lazy" decoding="async"></span><span class="portal-text"><span class="portal-title">Siteliner</span><span class="portal-tag">Construction operating system</span></span></span>
                     <span class="portal-arrow" aria-hidden="true">&rarr;</span>
                 </button>
                 <button type="button" class="portal" data-open="dileo" aria-controls="work-dileo" aria-expanded="false">
                     <span class="portal-visual"><span class="app-icon app-icon-lg"><img src="/img/app/dileo.webp" width="96" height="96" alt="" loading="lazy" decoding="async"></span></span>
-                    <span class="portal-label"><span class="portal-title">Dileo</span><span class="portal-tag">Mobility operating platform</span></span>
+                    <span class="portal-label has-icon"><span class="app-icon app-icon-sm"><img src="/img/app/dileo.webp" width="36" height="36" alt="" loading="lazy" decoding="async"></span><span class="portal-text"><span class="portal-title">Dileo</span><span class="portal-tag">Mobility operating platform</span></span></span>
                     <span class="portal-arrow" aria-hidden="true">&rarr;</span>
                 </button>
                 <button type="button" class="portal" data-open="fieldservice" aria-controls="work-fieldservice" aria-expanded="false">
@@ -405,7 +410,7 @@
                 </button>
                 <button type="button" class="portal" data-open="matchlist" aria-controls="work-matchlist" aria-expanded="false">
                     <span class="portal-visual"><img src="/img/work/matchlist-2.webp" alt="" loading="lazy" decoding="async"></span>
-                    <span class="portal-label"><span class="portal-title">Matchlist</span><span class="portal-tag">AI-first platform &middot; Own product</span></span>
+                    <span class="portal-label has-icon"><span class="app-icon app-icon-sm"><img src="/img/app/matchlist.webp" width="36" height="36" alt="" loading="lazy" decoding="async"></span><span class="portal-text"><span class="portal-title">Matchlist</span><span class="portal-tag">AI-first platform &middot; Own product</span></span></span>
                     <span class="portal-arrow" aria-hidden="true">&rarr;</span>
                 </button>
             </div>
@@ -423,7 +428,7 @@
                     <div class="grid lg:grid-cols-5 gap-6 items-start">
                         <div class="lg:col-span-2">
                             <span class="inline-block px-3 py-1 rounded-full bg-dark-800 text-gray-400 text-sm font-medium border border-white/[0.06] mb-4">Client work &middot; Distribution platform</span>
-                            <h3 class="text-2xl md:text-3xl font-bold text-white mb-1">Pakoa</h3>
+                            <div class="flex items-center gap-3 mb-1"><span class="app-icon" title="Pakoa"><img src="/img/app/pakoa.webp" width="56" height="56" alt="Pakoa logo" loading="lazy" decoding="async"></span><h3 class="text-2xl md:text-3xl font-bold text-white">Pakoa</h3></div>
                             <p class="text-xs uppercase tracking-wider text-gray-500 mb-4">Telecom sales distribution &middot; Live &mdash; 5+ years</p>
                             <p class="text-gray-400 leading-relaxed mb-6">
                                 A sales distribution network for a telecom operator, run as a platform. Every seller sees their territory, their team and their earnings in real time, and incentives are structured so the network keeps recruiting and selling on its own. Handed over years ago, it still runs the operation today.
