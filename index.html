@@ -131,12 +131,24 @@
         .portal.is-active .portal-arrow { opacity: 1; transform: rotate(90deg); }
         .portal-hint { text-align: center; color: #6b7280; font-size: 13px; letter-spacing: .04em; margin-top: 14px; }
         .portal-grid.has-active + .portal-hint { opacity: 0; }
-        .work-detail { margin-top: 24px; animation: fade-in-up .5s cubic-bezier(.4,0,.2,1) both; }
+        .portal-stage { position: relative; }
+        .portal-stage.is-anim { transition: height .7s cubic-bezier(.4,0,.2,1); }
+        .portal-grid { transition: opacity .4s, transform .7s cubic-bezier(.4,0,.2,1); }
+        .portal-stage.is-open .portal-grid { opacity: 0; transform: scale(.96); pointer-events: none; }
+        .portal-stage.is-open .portal-hint { opacity: 0; }
+        .portal-screen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 18px; background: #0f1219; overflow: clip; opacity: 0; pointer-events: none; z-index: 3; box-shadow: 0 0 0 1px rgba(255,255,255,.05), 0 0 60px rgba(20,184,166,.14), 0 0 120px rgba(59,130,246,.09); }
+        .portal-screen::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--portal-angle), rgba(20,184,166,.9), rgba(59,130,246,.9), rgba(20,184,166,.05), rgba(59,130,246,.9), rgba(20,184,166,.9)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: portal-spin 12s linear infinite; opacity: .55; pointer-events: none; z-index: 4; }
+        .portal-screen.is-on { opacity: 1; pointer-events: auto; }
+        .portal-screen.is-anim { transition: left .7s cubic-bezier(.4,0,.2,1), top .7s cubic-bezier(.4,0,.2,1), width .7s cubic-bezier(.4,0,.2,1), height .7s cubic-bezier(.4,0,.2,1), opacity .25s; }
+        .portal-screen-body { opacity: 0; transform: translateY(10px); transition: opacity .35s, transform .35s; }
+        .portal-screen.is-open .portal-screen-body { opacity: 1; transform: none; transition: opacity .5s .1s cubic-bezier(.4,0,.2,1), transform .6s .05s cubic-bezier(.4,0,.2,1); }
+        .portal-screen .work-detail > .rounded-2xl { border-color: transparent; background: transparent; }
+        .portal-screen-bar { position: sticky; top: 76px; height: 0; z-index: 6; }
+        .portal-min { position: absolute; right: 12px; top: 12px; width: 38px; height: 38px; border-radius: 999px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.12); background: rgba(15,18,25,.85); color: #d1d5db; cursor: pointer; transition: border-color .2s, color .2s, transform .2s; }
+        .portal-min svg { width: 18px; height: 18px; }
+        .portal-min:hover { border-color: rgba(20,184,166,.6); color: #fff; transform: scale(1.06); }
         .work-detail[hidden] { display: none; }
-        .work-detail-bar { display: flex; justify-content: flex-start; margin-bottom: 12px; }
-        .work-close { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(26,31,46,.7); color: #d1d5db; font-size: 13px; cursor: pointer; transition: border-color .2s, color .2s; }
-        .work-close svg { width: 16px; height: 16px; } .work-close:hover { border-color: rgba(20,184,166,.5); color: #fff; }
-        @media (prefers-reduced-motion: reduce) { .portal::before { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .portal::before, .portal-screen::before { animation: none; } .portal-stage.is-anim, .portal-screen.is-anim, .portal-grid, .portal-screen-body { transition: none !important; } }
         /* Chat styles */
         .chat-container {
             max-height: 400px;
@@ -353,6 +365,7 @@
             </div>
 
             <!-- Portals: one screen, click to expand -->
+            <div class="portal-stage" id="portal-stage">
             <div class="portal-grid reveal" id="portal-grid">
                 <button type="button" class="portal" data-open="pakoa" aria-controls="work-pakoa" aria-expanded="false">
                     <span class="portal-visual"><img src="/img/work/pakoa-1.webp" alt="" loading="lazy" decoding="async"></span>
@@ -366,7 +379,7 @@
                 </button>
                 <button type="button" class="portal" data-open="dileo" aria-controls="work-dileo" aria-expanded="false">
                     <span class="portal-visual"><span class="portal-mono">D</span></span>
-                    <span class="portal-label"><span class="portal-title">Dileo Seminuevos</span><span class="portal-tag">Automotive resale platform</span></span>
+                    <span class="portal-label"><span class="portal-title">Dileo</span><span class="portal-tag">Mobility operating platform</span></span>
                     <span class="portal-arrow" aria-hidden="true">&rarr;</span>
                 </button>
                 <button type="button" class="portal" data-open="fieldservice" aria-controls="work-fieldservice" aria-expanded="false">
@@ -390,12 +403,16 @@
                     <span class="portal-arrow" aria-hidden="true">&rarr;</span>
                 </button>
             </div>
-            <p class="portal-hint reveal">Select a project to open it.</p>
+            <p class="portal-hint reveal">Select a project to open it &middot; it expands in place</p>
 
-            <div id="work-details">
+            <div class="portal-screen" id="portal-screen" role="region" aria-label="Project details">
+                <div class="portal-screen-bar"><button type="button" class="portal-min" data-min aria-label="Minimize" title="Minimize"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg></button></div>
+                <div class="portal-screen-body" id="portal-screen-body"></div>
+            </div>
+            </div>
+            <div id="work-details" hidden>
             <!-- 8. Pakoa -->
             <div class="work-detail" id="work-pakoa" hidden>
-                <div class="work-detail-bar"><button type="button" class="work-close" data-close aria-label="Close Pakoa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Back to all projects</span></button></div>
                 <div class="rounded-2xl border border-white/[0.06] bg-dark-900 p-4 sm:p-5 md:p-6">
                     <div class="grid lg:grid-cols-5 gap-6 items-start">
                         <div class="lg:col-span-2">
@@ -423,7 +440,6 @@
 
             <!-- 2. Siteliner -->
             <div class="work-detail" id="work-siteliner" hidden>
-                <div class="work-detail-bar"><button type="button" class="work-close" data-close aria-label="Close Siteliner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Back to all projects</span></button></div>
                 <div class="rounded-2xl border border-white/[0.06] bg-dark-900 p-4 sm:p-5 md:p-6">
                     <div class="grid lg:grid-cols-5 gap-6 items-stretch mb-10">
                         <div class="lg:col-span-2 flex flex-col">
@@ -434,11 +450,11 @@
                                 One operating system for a construction business &mdash; built for a UK fit-out contractor and now deployed per client as <span class="text-white">Siteliner</span>: one codebase, a private workspace per company, features switched per tenant. Designed for fit-out companies operating in the UK and the UAE, where the same commercial chain applies.
                             </p>
                             <p class="text-gray-400 leading-relaxed mb-6">
-                                It runs the commercial and delivery chain on the company's own formats, and replaced a Monday.com setup with a system the team actually opens.
+                                It runs the commercial and delivery chain on the company's own formats and replaced a Monday.com setup with a system the team actually opens. Since then it has grown into finance: the accounts package feeds it daily (read-only), the weekly cash flow shows what the bank actually did, and applications for payment go out from the cost sheet.
                             </p>
                             <div class="grid grid-cols-2 gap-4 mb-6"><div class="rounded-lg bg-dark-800 border border-white/[0.06] p-3"><p class="text-xl font-bold text-white">50+ hrs/wk</p><p class="text-[11px] uppercase tracking-wider text-gray-500">Back to the team</p></div><div class="rounded-lg bg-dark-800 border border-white/[0.06] p-3"><p class="text-xl font-bold text-white">&pound;160k</p><p class="text-[11px] uppercase tracking-wider text-gray-500">Hires avoided</p></div><div class="rounded-lg bg-dark-800 border border-white/[0.06] p-3"><p class="text-xl font-bold text-white">&pound;60k+</p><p class="text-[11px] uppercase tracking-wider text-gray-500">Margin recovered</p></div><div class="rounded-lg bg-dark-800 border border-white/[0.06] p-3"><p class="text-xl font-bold text-white">9&times;+</p><p class="text-[11px] uppercase tracking-wider text-gray-500">Year-one ROI</p></div></div>
                             <p class="text-[11px] text-gray-600 -mt-4 mb-6">Figures published by the client for one main contractor, first year.</p>
-                            <ul class="space-y-3"><li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm"><span class="text-white font-medium">Procurement, end to end</span> &mdash; AI cost-sheet parsing, variations with automatic deltas, call-offs, purchase orders and tolerance-based invoice matching.</span></li><li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm"><span class="text-white font-medium">Live job margins</span> &mdash; budget vs. committed vs. actual per job, with role-routed approvals and alerts when a margin slips.</span></li><li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm"><span class="text-white font-medium">Documentation &amp; compliance</span> &mdash; RAMS, O&amp;M and handover packs generated from the job record instead of rebuilt by hand.</span></li></ul>
+                            <ul class="space-y-3"><li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm"><span class="text-white font-medium">Procurement to finance, end to end</span> &mdash; cost sheets, variations with drawing mark-up, call-offs, purchase orders, invoice matching, applications for payment, retentions and a weekly cash flow fed by the accounts package.</span></li><li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm"><span class="text-white font-medium">Estimating agent</span> &mdash; a tender pack in, a first-draft cost sheet out: partitions, glazing, doors and areas measured from the drawings, every rate traced to its source, checked against the contractor's own past quotes.</span></li><li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm"><span class="text-white font-medium">Assistants &amp; documentation</span> &mdash; one in-platform assistant with role agents (business development, estimating, onboarding) that reads the company mailbox; RAMS, O&amp;M manuals and construction-phase plans built from the job record, signed on the phone.</span></li><li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm"><span class="text-white font-medium">Native iOS app</span> &mdash; approved on the App Store; one app, every company's branding; encrypted nightly backups independent of the hosting provider.</span></li></ul>
                             <a href="https://siteliner.ai" target="_blank" rel="noopener" class="mt-auto pt-6 inline-flex items-center text-primary-400 hover:text-primary-300 transition-colors text-sm font-medium">Visit siteliner.ai <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></a>
                             
                         </div>
@@ -837,24 +853,23 @@
 
             <!-- 4. Dileo Seminuevos -->
             <div class="work-detail" id="work-dileo" hidden>
-                <div class="work-detail-bar"><button type="button" class="work-close" data-close aria-label="Close Dileo Seminuevos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Back to all projects</span></button></div>
                 <div class="rounded-2xl border border-white/[0.06] bg-dark-900 p-4 sm:p-5 md:p-6">
                     <div class="grid lg:grid-cols-5 gap-6 items-center">
                         <div class="lg:col-span-2">
-                            <span class="inline-block px-3 py-1 rounded-full bg-dark-800 text-gray-400 text-sm font-medium border border-white/[0.06] mb-4">Client work &middot; Automotive resale platform</span>
-                            <h3 class="text-2xl md:text-3xl font-bold text-white mb-1">Dileo Seminuevos</h3>
-                            <p class="text-xs uppercase tracking-wider text-gray-500 mb-4">Mobility &amp; car-subscription company &middot; Monterrey, MX &middot; Pilot in production</p>
+                            <span class="inline-block px-3 py-1 rounded-full bg-dark-800 text-gray-400 text-sm font-medium border border-white/[0.06] mb-4">Client work &middot; Mobility operating platform</span>
+                            <h3 class="text-2xl md:text-3xl font-bold text-white mb-1">Dileo</h3>
+                            <p class="text-xs uppercase tracking-wider text-gray-500 mb-4">Mobility &amp; car-subscription company &middot; Monterrey, MX &middot; In production since Oct 2026 &middot; Continuous service</p>
                             <p class="text-gray-400 leading-relaxed mb-4">
-                                Dileo is the single legal owner of every car it resells, with a complete service history and a proper invoice &mdash; a moat no used-car lot can copy. But the resale flow ran on WhatsApp threads through a chain of intermediaries, adding hours of latency to every offer.
+                                Dileo runs a car-subscription fleet and resells its own cars. The work began as a pre-owned pilot &mdash; consignors and brokers transacting directly through an AI agent on WhatsApp, instead of a relay chain of intermediaries &mdash; and has become the company's operating platform, delivered as a continuous service.
                             </p>
                             <p class="text-gray-400 leading-relaxed mb-6">
-                                I built the layer their commercial team actually uses: consigning clients and brokers transact directly, while Dileo's staff supervise instead of relaying messages.
+                                Every client now writes to one line and is routed to their own concierge and consultant. Tickets are raised in seconds, logistics missions are scheduled from the system of record and tracked live, and the team and the clients work from a native app. The ERP is read, never written: a copy refreshed every five minutes feeds the dashboards, the data clean-up and the operation.
                             </p>
                             <ul class="space-y-3">
-                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Seller portal: market value, where it's published, offers, floor-price range</span></li>
-                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Broker catalog with comparable-price references and formal offers</span></li>
-                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Role-based access (admin, consultant, broker) over the inventory system of record</span></li>
-                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">WhatsApp-first: offers, showings, odometer photos, weekly summaries</span></li>
+                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Pre-owned: seller portal, broker catalog with market references, automated valuation, contracts generated from the file</span></li>
+                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Mobility line: reception agent, per-person inbox, WhatsApp calls recorded and transcribed, an assistant whose guidance the team edits</span></li>
+                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Logistics: missions calendar, technicians' app with live location, a tracking link the client opens without an account</span></li>
+                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">ERP read-only with management KPIs by role; iOS and Android apps published; now extending to a second business unit of the group</span></li>
                             </ul>
                         </div>
                         <div class="lg:col-span-3">
@@ -891,7 +906,6 @@
 
             <!-- 5. Field Services Desk -->
             <div class="work-detail" id="work-fieldservice" hidden>
-                <div class="work-detail-bar"><button type="button" class="work-close" data-close aria-label="Close Field Services Desk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Back to all projects</span></button></div>
                 <div class="rounded-2xl border border-white/[0.06] bg-dark-900 p-4 sm:p-5 md:p-6">
                     <div class="grid lg:grid-cols-5 gap-6 items-center">
                         <div class="lg:col-span-3 lg:order-1 order-2 space-y-4">
@@ -901,12 +915,12 @@
                         <div class="lg:col-span-2 lg:order-2 order-1">
                             <span class="inline-block px-3 py-1 rounded-full bg-dark-800 text-gray-400 text-sm font-medium border border-white/[0.06] mb-4">Client work &middot; IT field operations portal</span>
                             <h3 class="text-2xl md:text-3xl font-bold text-white mb-1">Field Services Desk</h3>
-                            <p class="text-xs uppercase tracking-wider text-gray-500 mb-4">IT services provider &middot; Mexico &middot; Live, in production</p>
+                            <p class="text-xs uppercase tracking-wider text-gray-500 mb-4">IT services provider &middot; Mexico &middot; In production &middot; Handed over Oct 2026</p>
                             <p class="text-gray-400 leading-relaxed mb-4">
                                 A modern service-desk portal for field engineers and their coordinators &mdash; tickets, assignments and closure flows in an interface built for the field, with six role-based experiences from engineer to coordinator.
                             </p>
                             <p class="text-gray-400 leading-relaxed">
-                                Runs on top of the client's existing ITSM of record &mdash; no rip-and-replace, adopted by the team in days.
+                                Runs on top of the client's existing ITSM of record &mdash; no rip-and-replace, adopted by the team in days. Manager, SLA and engineer views confirmed in production, and handed over with an engineer's manual built from the live screens.
                             </p>
                             <div class="mt-6 grid grid-cols-3 gap-3 text-center"><div class="rounded-lg bg-dark-800 border border-white/[0.06] p-3"><p class="text-lg font-bold text-white">6</p><p class="text-[11px] text-gray-500">role-based views, engineer to coordinator</p></div><div class="rounded-lg bg-dark-800 border border-white/[0.06] p-3"><p class="text-lg font-bold text-white">Days</p><p class="text-[11px] text-gray-500">to adoption, not months</p></div><div class="rounded-lg bg-dark-800 border border-white/[0.06] p-3"><p class="text-lg font-bold text-white">0</p><p class="text-[11px] text-gray-500">changes to the ITSM of record</p></div></div>
                         </div>
@@ -916,13 +930,12 @@
 
             <!-- 6. Financial Reporting -->
             <div class="work-detail" id="work-finance" hidden>
-                <div class="work-detail-bar"><button type="button" class="work-close" data-close aria-label="Close Financial Reporting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Back to all projects</span></button></div>
                 <div class="rounded-2xl border border-white/[0.06] bg-dark-900 p-4 sm:p-5 md:p-6">
                     <div class="grid lg:grid-cols-5 gap-6 items-start mb-8">
                         <div class="lg:col-span-2">
                             <span class="inline-block px-3 py-1 rounded-full bg-dark-800 text-gray-400 text-sm font-medium border border-white/[0.06] mb-4">Client work &middot; Financial analytics platform</span>
                             <h3 class="text-2xl md:text-3xl font-bold text-white mb-1">Financial Reporting</h3>
-                            <p class="text-xs uppercase tracking-wider text-gray-500 mb-4">Privately-held company &middot; Mexico &middot; Live</p>
+                            <p class="text-xs uppercase tracking-wider text-gray-500 mb-4">Privately-held company &middot; Mexico &middot; Delivered &middot; Wired to Odoo</p>
                             <p class="text-gray-400 leading-relaxed mb-6">
                                 The company's consolidated financial statements, turned into interactive executive dashboards &mdash; built as a forensic instrument for an accounting cleanup and the foundation for a live cash-flow view. Wired to the ERP (Odoo among them) so every dashboard reads from the system of record.
                             </p>
@@ -947,7 +960,6 @@
 
             <!-- 7. Coverage Agent -->
             <div class="work-detail" id="work-coverage" hidden>
-                <div class="work-detail-bar"><button type="button" class="work-close" data-close aria-label="Close Coverage Agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Back to all projects</span></button></div>
                 <div class="rounded-2xl border border-white/[0.06] bg-dark-900 p-4 sm:p-5 md:p-6">
                     <div class="grid lg:grid-cols-5 gap-6 items-center">
                         <div class="lg:col-span-2">
@@ -992,20 +1004,19 @@
 
             <!-- 1. Matchlist -->
             <div class="work-detail" id="work-matchlist" hidden>
-                <div class="work-detail-bar"><button type="button" class="work-close" data-close aria-label="Close Matchlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Back to all projects</span></button></div>
                 <div class="rounded-2xl border border-primary-500/20 bg-dark-900 p-4 sm:p-5 md:p-6">
                     <div class="grid lg:grid-cols-5 gap-6 items-start">
                         <div class="lg:col-span-2">
                             <span class="inline-block px-3 py-1 rounded-full bg-primary-500/15 text-primary-400 text-sm font-medium mb-4">Own product &middot; AI-first platform</span>
                             <h3 class="text-2xl md:text-3xl font-bold text-white mb-1">Matchlist</h3>
-                            <p class="text-xs uppercase tracking-wider text-gray-500 mb-4">Flagship &middot; Agent-to-agent architecture &middot; Live</p>
+                            <p class="text-xs uppercase tracking-wider text-gray-500 mb-4">Flagship &middot; Agent-to-agent architecture &middot; Live on web + iOS</p>
                             <p class="text-gray-400 leading-relaxed mb-6">
-                                A global AI-first networking platform where AI agents speak to each other first, filtering for mission alignment before humans invest time. Only 1 in 20 networking conversations is relevant &mdash; agents filter first.
+                                A networking platform where AI agents speak first. Each member's agent interviews them, then talks to other members' agents and filters for mission alignment before two people spend an hour; a three-stage deep dive turns a match into concrete bets. Only 1 in 20 networking conversations is relevant &mdash; agents filter first.
                             </p>
                             <ul class="space-y-3 mb-6">
-                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Agent-to-agent conversations with persistent memory</span></li>
-                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Mutual opt-in matching, conversation rating for signal</span></li>
-                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Multi-hub by design &mdash; built for global innovation networks</span></li>
+                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Bring your own agent: one link pairs any agent (Claude, Grok, OpenClaw&hellip;) through a scoped API with a spend cap and rate limits</span></li>
+                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Events: a QR and an agent link per event; attendees' agents join the event scope with courtesy credits &mdash; run live at Ai Everything, Abu Dhabi</span></li>
+                                <li class="flex items-start gap-3"><span class="w-1.5 h-1.5 rounded-full bg-primary-400 mt-2 shrink-0"></span><span class="text-gray-300 text-sm">Closed-loop credits paid by card or stablecoin (USDT/USDC); mutual opt-in matching; native iOS app on the App Store</span></li>
                             </ul>
                             <a href="https://matchlist.ai" target="_blank" rel="noopener" class="inline-flex items-center text-primary-400 hover:text-primary-300 transition-colors text-sm font-medium">Visit matchlist.ai <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></a>
                         </div>
@@ -1558,34 +1569,84 @@
     </script>
     <script>
     (function () {
-        const grid = document.getElementById('portal-grid');
-        if (!grid) return;
+        const stage = document.getElementById('portal-stage'), grid = document.getElementById('portal-grid'), hint = stage.querySelector('.portal-hint');
+        const screen = document.getElementById('portal-screen'), body = document.getElementById('portal-screen-body'), store = document.getElementById('work-details');
+        if (!stage || !grid || !screen) return;
         const portals = Array.from(grid.querySelectorAll('.portal'));
-        const details = Array.from(document.querySelectorAll('.work-detail'));
-        let current = null;
-        function navOffset() { const n = document.getElementById('navbar'); return (n ? n.offsetHeight : 0) + 20; }
-        function close() {
-            details.forEach(d => { d.hidden = true; });
-            portals.forEach(p => { p.classList.remove('is-active'); p.setAttribute('aria-expanded', 'false'); });
-            grid.classList.remove('has-active'); current = null;
-            if (location.hash.startsWith('#work-')) history.replaceState(null, '', location.pathname + location.search + '#work');
-        }
-        function open(slug, scroll) {
-            const d = document.getElementById('work-' + slug); if (!d) return;
-            if (current === slug) { close(); return; }
-            details.forEach(x => { x.hidden = x !== d; });
-            portals.forEach(p => { const on = p.dataset.open === slug; p.classList.toggle('is-active', on); p.setAttribute('aria-expanded', String(on)); });
-            grid.classList.add('has-active'); current = slug;
-            d.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const DUR = reduce ? 0 : 720;
+        let current = null, busy = false, ro = null;
+        const navOffset = () => { const n = document.getElementById('navbar'); return (n ? n.offsetHeight : 0) + 16; };
+        const reflow = el => void el.offsetHeight;
+        const px = v => Math.round(v) + 'px';
+        const gridHeight = () => grid.offsetHeight + (hint ? hint.offsetHeight + 14 : 0);
+        function rectOf(p) { const a = p.getBoundingClientRect(), b = stage.getBoundingClientRect(); return { l: a.left - b.left, t: a.top - b.top, w: a.width, h: a.height }; }
+        function setRect(r) { screen.style.left = px(r.l); screen.style.top = px(r.t); screen.style.width = px(r.w); screen.style.height = px(r.h); }
+        function mark(slug) { portals.forEach(p => { const on = p.dataset.open === slug; p.classList.toggle('is-active', on); p.setAttribute('aria-expanded', String(on)); }); }
+        function watch() { if (!('ResizeObserver' in window)) return; ro = new ResizeObserver(() => { if (!current || busy) return; stage.style.height = px(body.offsetHeight); }); ro.observe(body); }
+        function unwatch() { if (ro) { ro.disconnect(); ro = null; } }
+        function open(slug, animate) {
+            if (busy) return; const d = document.getElementById('work-' + slug); if (!d) return;
+            if (current === slug) { close(true); return; }
+            if (current) { swap(slug); return; }
+            const portal = portals.find(p => p.dataset.open === slug); busy = true; current = slug; mark(slug);
+            body.appendChild(d); d.hidden = false; d.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
             history.replaceState(null, '', location.pathname + location.search + '#work-' + slug);
-            if (scroll !== false) { const y = d.getBoundingClientRect().top + window.scrollY - navOffset(); window.scrollTo({ top: y, behavior: 'smooth' }); }
+            const h0 = gridHeight();
+            stage.classList.remove('is-anim'); screen.classList.remove('is-anim', 'is-open');
+            setRect({ l: 0, t: 0, w: stage.offsetWidth, h: 0 }); screen.style.height = 'auto'; reflow(screen);
+            const H = body.offsetHeight;
+            if (!animate || !portal || DUR === 0) {
+                setRect({ l: 0, t: 0, w: stage.offsetWidth, h: H }); stage.style.height = px(H);
+                screen.classList.add('is-on'); stage.classList.add('is-open'); reflow(screen); screen.classList.add('is-open'); finishOpen(); return;
+            }
+            setRect(rectOf(portal)); stage.style.height = px(h0); reflow(screen); screen.classList.add('is-on'); reflow(screen);
+            screen.classList.add('is-anim'); stage.classList.add('is-anim', 'is-open');
+            setRect({ l: 0, t: 0, w: stage.offsetWidth, h: H }); stage.style.height = px(H);
+            requestAnimationFrame(() => screen.classList.add('is-open'));
+            window.scrollTo({ top: stage.getBoundingClientRect().top + window.scrollY - navOffset(), behavior: 'smooth' });
+            setTimeout(finishOpen, DUR + 40);
         }
-        portals.forEach(p => p.addEventListener('click', () => open(p.dataset.open)));
-        document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => {
-            close(); const y = grid.getBoundingClientRect().top + window.scrollY - navOffset(); window.scrollTo({ top: y, behavior: 'smooth' });
-        }));
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && current) close(); });
-        const m = location.hash.match(/^#work-([a-z]+)$/); if (m) open(m[1], true);
+        function finishOpen() {
+            screen.classList.remove('is-anim'); stage.classList.remove('is-anim'); screen.style.height = 'auto'; stage.style.height = px(body.offsetHeight); busy = false; watch();
+            const b = screen.querySelector('[data-min]'); if (b) b.focus({ preventScroll: true });
+        }
+        function swap(slug) {
+            const d = document.getElementById('work-' + slug), old = body.firstElementChild; if (!d) return;
+            busy = true; screen.classList.remove('is-open'); unwatch();
+            setTimeout(() => {
+                if (old) { old.hidden = true; store.appendChild(old); }
+                body.appendChild(d); d.hidden = false; d.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
+                current = slug; mark(slug); history.replaceState(null, '', location.pathname + location.search + '#work-' + slug);
+                stage.classList.add('is-anim'); stage.style.height = px(body.offsetHeight); reflow(screen); screen.classList.add('is-open');
+                window.scrollTo({ top: stage.getBoundingClientRect().top + window.scrollY - navOffset(), behavior: 'smooth' });
+                setTimeout(() => { stage.classList.remove('is-anim'); busy = false; watch(); }, DUR);
+            }, reduce ? 0 : 320);
+        }
+        function close(scroll) {
+            if (!current || busy) return; busy = true; unwatch();
+            const portal = portals.find(p => p.dataset.open === current), d = body.firstElementChild;
+            if (location.hash.startsWith('#work-')) history.replaceState(null, '', location.pathname + location.search + '#work');
+            screen.style.height = px(screen.offsetHeight); reflow(screen);
+            screen.classList.remove('is-open'); stage.classList.remove('is-open'); mark(null);
+            const h0 = gridHeight();
+            if (DUR === 0 || !portal) { done(); return; }
+            screen.classList.add('is-anim'); stage.classList.add('is-anim');
+            setRect(rectOf(portal)); stage.style.height = px(h0);
+            setTimeout(() => screen.classList.remove('is-on'), DUR - 220);
+            if (scroll) window.scrollTo({ top: stage.getBoundingClientRect().top + window.scrollY - navOffset(), behavior: 'smooth' });
+            setTimeout(done, DUR + 40);
+            function done() {
+                screen.classList.remove('is-on', 'is-anim', 'is-open'); stage.classList.remove('is-anim'); stage.style.height = '';
+                if (d) { d.hidden = true; store.appendChild(d); }
+                current = null; busy = false; if (portal) portal.focus({ preventScroll: true });
+            }
+        }
+        portals.forEach(p => p.addEventListener('click', () => open(p.dataset.open, true)));
+        screen.querySelector('[data-min]').addEventListener('click', () => close(true));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && current) close(true); });
+        window.addEventListener('resize', () => { if (current && !busy) stage.style.height = px(body.offsetHeight); });
+        const m = location.hash.match(/^#work-([a-z]+)$/); if (m) setTimeout(() => open(m[1], false), 50);
     })();
     </script>
 </body>
